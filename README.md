@@ -5,7 +5,9 @@ Desktop application for converting HTML pages to NDI sources. A fork/reimagining
 full WPF desktop app that can run **multiple HTML→NDI converters** in one process,
 each with its own options and HTTP control API.
 
-Requires the [NDI Runtime](https://ndi.video/) to be installed.
+Requires the [NDI Runtime](https://ndi.video/) to be installed. NDI Tools 5/6
+Runtime installs are discovered automatically (`Processing.NDI.Lib.x64.dll`);
+`NDI_RUNTIME_DIR` or `NDILIB_DIR` can point at a custom runtime directory.
 
 ## Features
 

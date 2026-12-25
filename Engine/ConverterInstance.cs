@@ -213,12 +213,14 @@ public class ConverterInstance : INotifyPropertyChanged, IDisposable
 
     private static int FindFreePort()
     {
-        // Try from 9999 upward for a port that is actually free.
+        // Try from 9999 upward for a port that is actually free. Probe the
+        // same wildcard address the API binds; a loopback-only bind can miss
+        // an existing 0.0.0.0 listener on Windows.
         for (var port = 9999; port < 10999; port++)
         {
             try
             {
-                var l = new TcpListener(IPAddress.Loopback, port);
+                var l = new TcpListener(IPAddress.Any, port);
                 l.Start();
                 l.Stop();
                 return port;

@@ -1,5 +1,6 @@
 using CefSharp;
 using CefSharp.OffScreen;
+using HtmlNdiEngine.Engine;
 using Serilog;
 using System.IO;
 using System.Windows;
@@ -21,6 +22,7 @@ public partial class App : Application
             .CreateLogger();
 
         Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
+        NdiRuntime.AddInstalledRuntimeToPath();
 
         _cachePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cache", Guid.NewGuid().ToString());
         Directory.CreateDirectory(_cachePath);
