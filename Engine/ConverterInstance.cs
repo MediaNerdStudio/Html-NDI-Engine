@@ -48,23 +48,39 @@ public class ConverterInstance : INotifyPropertyChanged, IDisposable
 
         Status = "Starting…";
 
-        // NDI sender
-        var settings = new NDIlib.send_create_t
+        // NDI sender. The NDI runtime is an optional system install; report its
+        // absence on this converter instead of taking the whole app down.
+        try
         {
-            p_ndi_name = UTF.StringToUtf8(Config.Name),
-        };
+            var settings = new NDIlib.send_create_t
+            {
+                p_ndi_name = UTF.StringToUtf8(Config.Name),
+            };
 
-        _ndiSender = NDIlib.send_create(ref settings);
-        if (_ndiSender == nint.Zero)
+            _ndiSender = NDIlib.send_create(ref settings);
+            if (_ndiSender == nint.Zero)
+            {
+                Status = "NDI sender failed";
+                return;
+            }
+
+            var capabilitiesPtr = UTF.StringToUtf8("<ndi_capabilities ntk_kvm=\"true\" />" + "\0");
+            var metaframe = new NDIlib.metadata_frame_t { p_data = capabilitiesPtr };
+            NDIlib.send_add_connection_metadata(_ndiSender, ref metaframe);
+            Marshal.FreeHGlobal(capabilitiesPtr);
+        }
+        catch (Exception ex)
         {
-            Status = "NDI sender failed";
+            Log.Error(ex, "[{Name}] NDI unavailable", Config.Name);
+            if (_ndiSender != nint.Zero)
+            {
+                try { NDIlib.send_destroy(_ndiSender); } catch { }
+                _ndiSender = nint.Zero;
+            }
+
+            Status = "NDI runtime missing";
             return;
         }
-
-        var capabilitiesPtr = UTF.StringToUtf8("<ndi_capabilities ntk_kvm=\"true\" />" + "\0");
-        var metaframe = new NDIlib.metadata_frame_t { p_data = capabilitiesPtr };
-        NDIlib.send_add_connection_metadata(_ndiSender, ref metaframe);
-        Marshal.FreeHGlobal(capabilitiesPtr);
 
         // Control API
         _api = new ControlApiServer(this);

@@ -21,9 +21,9 @@
                         <StackPanel>
                             <TextBlock Text="{Binding Config.Name}" FontWeight="SemiBold"/>
                             <TextBlock Foreground="Gray" FontSize="11">
-                                <Run Text="{Binding Status}"/>
+                                <Run Text="{Binding Status, Mode=OneWay}"/>
                                 <Run Text="· port"/>
-                                <Run Text="{Binding AssignedPort}"/>
+                                <Run Text="{Binding AssignedPort, Mode=OneWay}"/>
                             </TextBlock>
                         </StackPanel>
                     </DataTemplate>
